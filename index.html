@@ -247,6 +247,11 @@
     align-items:center;justify-content:center;text-align:center;padding:40px 24px;
   }
   .thank-you.show{display:flex}
+  /* 試閱包下載（Q11 有填 email 才顯示） */
+  .trial-pack{margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .trial-pack[hidden]{display:none}
+  .trial-pack h3{font-size:1.1rem;color:var(--text)}
+  .trial-btn{text-decoration:none}
   .thank-you .check-circle{
     width:80px;height:80px;background:#f0fdf8;border-radius:50%;
     display:flex;align-items:center;justify-content:center;
@@ -577,25 +582,32 @@
       <div class="q-label"><span class="q-num">Q10.</span>如果未來開放「限量早鳥測試訂閱」，以下哪一種「藥師決策卡方案」最接近你會考慮的選項？<span class="q-type">（單選）</span><span class="required">*</span></div>
       <div class="plan-cards">
         <div class="plan-card">
-          <h4>【方案 A｜基礎情境版（約 $199-299／月）】</h4>
-          <p>涵蓋最多人選擇的 3-4 種第一線情境</p>
-          <p>每個健康主題僅提供「高勝率核心決策」</p>
-          <p>適合想先降低內耗、不追求完整覆蓋的人</p>
+          <h4>【主題共用頁（預計 NT$299／月）】</h4>
+          <p>每個健康主題一頁：結論、證據等級、可期待與不可期待的效果</p>
+          <p>劑量時機、紅線與停用規則、不適用族群都在這一頁</p>
+          <p>適合想先掌握每個主題核心判斷的人</p>
         </div>
         <div class="plan-card">
-          <h4>【方案 B｜完整情境版（約 $300-499／月）】</h4>
-          <p>每個健康主題皆包含 A-F 六大第一線情境</p>
-          <p>可同時用於櫃檯應對、進貨評估與事後判斷</p>
-          <p>適合希望「一次建好判斷框架」的藥師</p>
+          <h4>【主題共用頁＋情境卡（預計 NT$499／月）】</h4>
+          <p>再加五種第一線情境卡：顧客期待、安全疑慮、販售壓力、效果不如預期、廠商推案</p>
+          <p>每張有一句話決策、臨櫃話術與一個情境專用工具</p>
+          <p>適合常在櫃檯被問、想知道「怎麼開口」的藥師</p>
         </div>
         <div class="plan-card">
-          <h4>【方案 C｜我目前只想先了解內容，不考慮訂閱】</h4>
+          <h4>【以上全部＋完整報告、比較卡、交互作用（預計 NT$799／月）】</h4>
+          <p>文獻分析完整報告：每個結論是怎麼推出來的</p>
+          <p>產品比較卡、交互作用主題</p>
+          <p>適合想自己判斷、需要向人說明理由的資深藥師</p>
+        </div>
+        <div class="plan-card">
+          <h4>【我目前只想先了解內容，不考慮訂閱】</h4>
         </div>
       </div>
       <div class="option-list" id="q10">
-        <label class="option-item" onclick="selectRadio(this,'q10')"><span class="key">A</span><span class="label">方案 A｜基礎情境版（約 $199-299／月）</span><input type="radio" name="q10" value="方案 A｜基礎情境版（約 $199-299／月）"></label>
-        <label class="option-item" onclick="selectRadio(this,'q10')"><span class="key">B</span><span class="label">方案 B｜完整情境版（約 $300-499／月）</span><input type="radio" name="q10" value="方案 B｜完整情境版（約 $300-499／月）"></label>
-        <label class="option-item" onclick="selectRadio(this,'q10')"><span class="key">C</span><span class="label">方案 C｜我目前只想先了解內容，不考慮訂閱</span><input type="radio" name="q10" value="方案 C｜我目前只想先了解內容，不考慮訂閱"></label>
+        <label class="option-item" onclick="selectRadio(this,'q10')"><span class="key">A</span><span class="label">主題共用頁（預計 NT$299／月）</span><input type="radio" name="q10" value="主題共用頁（預計 NT$299／月）"></label>
+        <label class="option-item" onclick="selectRadio(this,'q10')"><span class="key">B</span><span class="label">主題共用頁＋情境卡（預計 NT$499／月）</span><input type="radio" name="q10" value="主題共用頁＋情境卡（預計 NT$499／月）"></label>
+        <label class="option-item" onclick="selectRadio(this,'q10')"><span class="key">C</span><span class="label">以上全部＋完整報告、比較卡、交互作用（預計 NT$799／月）</span><input type="radio" name="q10" value="以上全部＋完整報告、比較卡、交互作用（預計 NT$799／月）"></label>
+        <label class="option-item" onclick="selectRadio(this,'q10')"><span class="key">D</span><span class="label">我目前只想先了解內容，不考慮訂閱</span><input type="radio" name="q10" value="我目前只想先了解內容，不考慮訂閱"></label>
       </div>
       <div class="error-msg" id="q10_err">請選擇一個選項</div>
     </div>
@@ -611,6 +623,7 @@
   <div class="step-inner">
     <div class="q-card">
       <div class="q-label"><span class="q-num">Q11.</span>是否願意留下email聯絡方式，以便收到後續通知？</div>
+      <div class="q-hint">留下 email，送出後就能下載試閱包：Omega-3 降三酸甘油脂的主題共用頁＋五張情境卡（PDF，7 頁）。</div>
       <input class="email-input" type="email" id="q11" placeholder="name@example.com">
     </div>
     <div class="btn-row">
@@ -665,6 +678,11 @@
   <div class="check-circle">✓</div>
   <h2>感謝你的填寫！</h2>
   <p>你可以在FB、IG、Threads，追蹤「社區藥局的五四三」了解決策卡的最新進度</p>
+  <div class="trial-pack" id="trialPack" hidden>
+    <h3>你的試閱包準備好了</h3>
+    <a class="next-btn trial-btn" href="omega3-tg-trial-pack.pdf" target="_blank" rel="noopener">下載試閱包（PDF，7 頁）</a>
+    <p>Omega-3 降三酸甘油脂：主題共用頁＋五張臨櫃情境卡</p>
+  </div>
   <p style="margin-top:24px;font-size:.85rem;color:var(--text-secondary)">你的每一個回答，都在幫助我們做出更好的工具</p>
 </div>
 
@@ -959,6 +977,10 @@ function showThankYou() {
   document.getElementById('surveyWrapper').style.display = 'none';
   document.getElementById('sectionBar').style.display = 'none';
   document.getElementById('thankYou').classList.add('show');
+  // 有填 email 才給試閱包下載
+  if (/\S+@\S+\.\S+/.test(document.getElementById('q11').value.trim())) {
+    document.getElementById('trialPack').hidden = false;
+  }
   document.getElementById('progressFill').style.width = '100%';
 }
 </script>
