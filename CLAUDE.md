@@ -6,7 +6,7 @@
 ## 技術棧
 - **前端**: 純 HTML + CSS + Vanilla JavaScript (單一 index.html 檔案)
 - **樣式**: 內嵌 CSS，響應式設計，支援手機/平板/桌面
-- **表單提交**: Google Apps Script Web App (POST JSON → Google Sheets；Q11 有 email 時用 MailApp 寄試閱包 PDF 附件)
+- **表單提交**: Google Apps Script Web App (POST JSON → Google Sheets)
 - **部署**: 靜態 HTML，可直接在任何主機託管
 
 ## 問卷結構
@@ -16,7 +16,7 @@
 3. **第三部分：對「藥師決策卡」的期待** (Q7-Q9)
 4. **第四部分：了解藥師決策卡方案** (Q10-Q13)
 
-## Google Sheets 欄位對應 (共 19 欄)
+## Google Sheets 欄位對應 (共 18 欄)
 | 欄位 | 內容 |
 |------|------|
 | A | Q1 身分 |
@@ -37,7 +37,6 @@
 | P | utm_source |
 | Q | utm_campaign |
 | R | utm_content |
-| S | 試閱包寄出（Apps Script 寫入的寄送狀態） |
 
 ## 設計規範
 - 品牌色：綠色系 (#2E7D6F 主色)，搭配淺灰背景
@@ -53,4 +52,3 @@
 
 ## 已知修復紀錄
 - 2026-11-25：**經使用者同意修改題目文字**。Q10 題幹不動，方案說明與選項改成現行三階（預計 NT$299／499／799）＋「我目前只想先了解內容，不考慮訂閱」，新選項不以「方案」開頭，J 欄的新舊答案分得開；Q11 題目不動，底下加一行試閱包說明；感謝頁在 Q11 有填 email 時顯示試閱包下載（`omega3-tg-trial-pack.pdf`，放在 repo 根目錄）。Google Sheets 欄位與 Apps Script 都沒改。
-- 2026-12-04：**經使用者同意，試閱包改成寄到 Q11 的信箱**（使用者：「1.用試算表那個帳號 2.拿掉按鈕」）。Apps Script 在 doPost 先用 MailApp 寄 PDF 附件（寄件人＝擁有試算表的帳號，顯示名稱「社區藥局的五四三」），寄送狀態寫進新增的 S 欄（加在最後，既有欄位順序不變）；PDF 由 `setupTrialPack` 存進該帳號的雲端硬碟，`omega3-tg-trial-pack.pdf` 從 repo 移除；`previewBackfill`／`sendBackfill` 手動補寄（Q12 同意且 S 欄空白、或額度用完／寄送失敗的列）。頁面：Q11 底下說明改成「送出後會把試閱包寄到這個信箱」（題目本身不動）、Q11 有填就檢查格式並提示常見網域拼錯、最後一題送出鈕下方顯示會寄到哪個信箱、感謝頁拿掉下載按鈕改顯示「已寄到 xxx」。
