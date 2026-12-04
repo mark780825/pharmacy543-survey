@@ -247,11 +247,18 @@
     align-items:center;justify-content:center;text-align:center;padding:40px 24px;
   }
   .thank-you.show{display:flex}
-  /* 試閱包下載（Q11 有填 email 才顯示） */
-  .trial-pack{margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:12px}
+  /* 試閱包寄到信箱（Q11 有填 email 才顯示） */
+  .trial-pack{margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:10px}
   .trial-pack[hidden]{display:none}
   .trial-pack h3{font-size:1.1rem;color:var(--text)}
-  .trial-btn{text-decoration:none}
+  .trial-pack strong{color:var(--primary-dark);word-break:break-all}
+  /* Q11 拼錯提示、送出前確認信箱 */
+  .q-card .email-suggest{font-size:.85rem;color:var(--text-secondary);margin-top:10px}
+  .q-card .email-suggest[hidden]{display:none}
+  .q-card .email-suggest button{background:none;border:none;padding:0;color:var(--primary);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+  .send-to{font-size:.85rem;color:var(--text-secondary);margin-top:16px;line-height:1.6}
+  .send-to[hidden]{display:none}
+  .send-to strong{color:var(--primary-dark);word-break:break-all}
   .thank-you .check-circle{
     width:80px;height:80px;background:#f0fdf8;border-radius:50%;
     display:flex;align-items:center;justify-content:center;
@@ -619,12 +626,14 @@
 </div>
 
 <!-- Step 14: Q11 (optional) -->
-<div class="step" data-section="4" data-section-label="第四部分：了解藥師決策卡方案">
+<div class="step" data-required="email" data-qid="q11" data-section="4" data-section-label="第四部分：了解藥師決策卡方案">
   <div class="step-inner">
     <div class="q-card">
       <div class="q-label"><span class="q-num">Q11.</span>是否願意留下email聯絡方式，以便收到後續通知？</div>
-      <div class="q-hint">留下 email，送出後就能下載試閱包：Omega-3 降三酸甘油脂的主題共用頁＋五張情境卡（PDF，7 頁）。</div>
-      <input class="email-input" type="email" id="q11" placeholder="name@example.com">
+      <div class="q-hint">留下 email，送出後會把試閱包寄到這個信箱：Omega-3 降三酸甘油脂的主題共用頁＋五張情境卡（PDF，7 頁）。</div>
+      <input class="email-input" type="email" id="q11" placeholder="name@example.com" autocomplete="email" oninput="checkEmailTypo()">
+      <div class="email-suggest" id="q11_suggest" hidden>你是不是要打 <button type="button" id="q11_suggest_btn" onclick="applyEmailSuggestion()"></button>？</div>
+      <div class="error-msg" id="q11_err">email 格式看起來不對，請再檢查一次（不想留可以清空後跳過）</div>
     </div>
     <div class="btn-row">
       <button class="back-btn" onclick="goPrev()">← 上一步</button>
@@ -667,6 +676,7 @@
         <div class="spinner"></div>
       </button>
     </div>
+    <div class="send-to" id="sendTo" hidden>送出後，試閱包會寄到 <strong id="sendToEmail"></strong><br>信箱不對的話，按「上一步」回到 Q11 修改。</div>
     <div class="enter-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> 提交</div>
   </div>
 </div>
@@ -679,9 +689,9 @@
   <h2>感謝你的填寫！</h2>
   <p>你可以在FB、IG、Threads，追蹤「社區藥局的五四三」了解決策卡的最新進度</p>
   <div class="trial-pack" id="trialPack" hidden>
-    <h3>你的試閱包準備好了</h3>
-    <a class="next-btn trial-btn" href="omega3-tg-trial-pack.pdf" target="_blank" rel="noopener">下載試閱包（PDF，7 頁）</a>
-    <p>Omega-3 降三酸甘油脂：主題共用頁＋五張臨櫃情境卡</p>
+    <h3>試閱包已寄到你的信箱</h3>
+    <p><strong id="trialPackEmail"></strong></p>
+    <p>Omega-3 降三酸甘油脂：主題共用頁＋五張臨櫃情境卡（PDF，7 頁）<br>寄件人是「社區藥局的五四三」。幾分鐘內沒收到，請看一下垃圾郵件或「促銷內容」分頁。</p>
   </div>
   <p style="margin-top:24px;font-size:.85rem;color:var(--text-secondary)">你的每一個回答，都在幫助我們做出更好的工具</p>
 </div>
@@ -712,6 +722,7 @@ function showStep(index) {
   });
   updateProgress();
   updateSectionBar();
+  if (index === totalSteps - 1) updateSendTo();
   window.scrollTo({ top: 0 });
 }
 
@@ -767,7 +778,69 @@ function validateCurrentStep() {
     return true;
   }
 
+  if (reqType === 'email') {
+    // 選填：空白可以跳過；有填就要像 email，試閱包才寄得到
+    const val = document.getElementById(qId).value.trim();
+    if (val && !EMAIL_RE.test(val)) {
+      showError(qId);
+      return false;
+    }
+    hideError(qId);
+    return true;
+  }
+
   return true;
+}
+
+// ===== EMAIL：格式、常見拼錯提示 =====
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const COMMON_EMAIL_DOMAINS = ['gmail.com', 'yahoo.com.tw', 'yahoo.com', 'hotmail.com', 'hotmail.com.tw',
+  'outlook.com', 'icloud.com', 'msn.com', 'livemail.tw'];
+
+function editDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1,
+        d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+  }
+  return d[a.length][b.length];
+}
+
+// 網域跟常見信箱差 1–2 個字（gmial.com、yahoo.com.t…）就提示，不擋送出
+function suggestEmail(email) {
+  const at = email.lastIndexOf('@');
+  if (at < 1) return '';
+  const domain = email.slice(at + 1).toLowerCase();
+  if (!domain || COMMON_EMAIL_DOMAINS.includes(domain)) return '';
+  let best = '', bestDist = 3;
+  COMMON_EMAIL_DOMAINS.forEach(d => {
+    const dist = editDistance(domain, d);
+    if (dist < bestDist) { best = d; bestDist = dist; }
+  });
+  return best ? email.slice(0, at + 1) + best : '';
+}
+
+function checkEmailTypo() {
+  const suggestion = suggestEmail(document.getElementById('q11').value.trim());
+  document.getElementById('q11_suggest_btn').textContent = suggestion;
+  document.getElementById('q11_suggest').hidden = !suggestion;
+  hideError('q11');
+}
+
+function applyEmailSuggestion() {
+  document.getElementById('q11').value = document.getElementById('q11_suggest_btn').textContent;
+  checkEmailTypo();
+}
+
+// 最後一題的送出按鈕下方，顯示試閱包會寄到哪裡
+function updateSendTo() {
+  const email = document.getElementById('q11').value.trim();
+  const ok = EMAIL_RE.test(email);
+  document.getElementById('sendToEmail').textContent = ok ? email : '';
+  document.getElementById('sendTo').hidden = !ok;
 }
 
 function goNext() {
@@ -977,8 +1050,10 @@ function showThankYou() {
   document.getElementById('surveyWrapper').style.display = 'none';
   document.getElementById('sectionBar').style.display = 'none';
   document.getElementById('thankYou').classList.add('show');
-  // 有填 email 才給試閱包下載
-  if (/\S+@\S+\.\S+/.test(document.getElementById('q11').value.trim())) {
+  // 有填 email 才顯示：試閱包已寄到哪個信箱（Apps Script 寄出）
+  const email = document.getElementById('q11').value.trim();
+  if (EMAIL_RE.test(email)) {
+    document.getElementById('trialPackEmail').textContent = email;
     document.getElementById('trialPack').hidden = false;
   }
   document.getElementById('progressFill').style.width = '100%';
